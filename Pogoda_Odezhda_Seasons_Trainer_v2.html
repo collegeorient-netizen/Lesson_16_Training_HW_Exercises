@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: Погода, одежда и времена года</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card-bg: #ffffff;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --success: #10b981;
+    --success-bg: #ecfdf5;
+    --error: #ef4444;
+    --error-bg: #fef2f2;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Noto Sans JP", "Noto Sans", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  header {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 18px 22px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .title-block h1 {
+    margin: 0 0 6px 0;
+    font-size: 1.35rem;
+    color: var(--primary);
+  }
+
+  .instructions {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .instr-zh {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .instr-sec {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    background: #eef2ff;
+    padding: 4px;
+    border-radius: 10px;
+    gap: 4px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--primary);
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .lang-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .action-btn {
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .action-btn:hover {
+    background: var(--primary-hover);
+  }
+
+  .score-badge {
+    background: #f1f5f9;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  .toolbar {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 12px 18px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .topic-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .topic-btn {
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    text-align: left;
+    line-height: 1.25;
+  }
+
+  .topic-btn:hover {
+    border-color: var(--primary);
+    background: #eef2ff;
+  }
+
+  .topic-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .topic-sub {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 500;
+    opacity: 0.88;
+  }
+
+  .listen-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fef3c7;
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .listen-toggle.active {
+    background: #f59e0b;
+    color: #fff;
+  }
+
+  .listen-sub {
+    font-weight: 500;
+    font-size: 0.8rem;
+  }
+
+  .word-bank {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    margin-bottom: 20px;
+    min-height: 82px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    position: sticky;
+    top: 10px;
+    z-index: 20;
+    border: 2px solid #e2e8f0;
+  }
+
+  .word-orb {
+    background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 1.08rem;
+    font-weight: 700;
+    cursor: grab;
+    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    touch-action: none;
+  }
+
+  .word-orb.listen-orb {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    box-shadow: 0 4px 10px rgba(217, 119, 6, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+    padding: 10px 20px;
+  }
+
+  .word-orb:hover {
+    transform: translateY(-2px) scale(1.03);
+  }
+
+  .word-orb:active {
+    cursor: grabbing;
+  }
+
+  .word-orb.selected {
+    outline: 3px solid #10b981;
+    transform: scale(1.06);
+  }
+
+  .word-orb.dragging {
+    opacity: 0.45;
+  }
+
+  .speak-mini {
+    background: rgba(255, 255, 255, 0.24);
+    border: none;
+    color: #fff;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .speak-mini:hover {
+    background: rgba(255, 255, 255, 0.42);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 16px;
+  }
+
+  .pic-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    border: 2.5px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: 0.2s;
+    position: relative;
+  }
+
+  .pic-card.drag-over {
+    border-color: var(--primary);
+    background: #eef2ff;
+    transform: scale(1.02);
+  }
+
+  .pic-card.correct {
+    border-style: solid;
+    border-color: var(--success);
+    background: var(--success-bg);
+  }
+
+  .pic-card.wrong-shake {
+    animation: shake 0.4s ease;
+    border-color: var(--error);
+    background: var(--error-bg);
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+  }
+
+  .pic-box {
+    width: 118px;
+    height: 118px;
+    border-radius: 14px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+  }
+
+  .pic-box svg {
+    width: 106px;
+    height: 106px;
+  }
+
+  .drop-zone {
+    min-height: 44px;
+    width: 100%;
+    border-radius: 999px;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .pic-card.correct .drop-zone {
+    background: transparent;
+    padding: 0;
+  }
+
+  .matched-orb {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 3px 8px rgba(16, 185, 129, 0.3);
+  }
+
+  .hint-box {
+    font-size: 0.86rem;
+    line-height: 1.35;
+    width: 100%;
+  }
+
+  .hint-zh {
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .hint-sec {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .context-tag {
+    margin-top: 6px;
+    font-size: 0.82rem;
+    color: #0f766e;
+    background: #ccfbf1;
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-weight: 600;
+    display: none;
+  }
+
+  .pic-card.correct .context-tag {
+    display: inline-block;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 50;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+
+  .victory-banner {
+    display: none;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    padding: 18px;
+    border-radius: 16px;
+    text-align: center;
+    margin-bottom: 18px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+  }
+
+  .victory-banner.show {
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="title-block">
+      <h1>Пого́да, оде́жда и времена́ го́да</h1>
+      <div class="instructions">
+        <div class="instr-zh" id="instr-zh">請將上方帶有俄語單字的「彩色圓球」拖曳到對應的圖片卡片上（也可先點擊圓球，再點擊圖片）。</div>
+        <div class="instr-sec" id="instr-sec">Drag each Russian word orb onto the matching picture card (or tap an orb, then tap a card).</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="lang-switch" role="group" aria-label="Secondary language">
+        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="vi">Tiếng Việt</button>
+        <button class="lang-btn" data-lang="ja">日本語</button>
+      </div>
+      <div class="score-badge"><span id="score">0</span> / <span id="total-count">15</span></div>
+      <button class="action-btn" id="reset-btn">↻ Нача́ть снача́ла</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="topic-tabs" id="topic-tabs"></div>
+
+    <button class="listen-toggle" id="listen-btn" type="button">
+      <span>🎧</span>
+      <div>
+        <div id="listen-label-zh">聽力模式：關閉</div>
+        <div class="listen-sub" id="listen-label-sec">Listening mode: OFF</div>
+      </div>
+    </button>
+  </div>
+
+  <div class="victory-banner" id="victory-banner"></div>
+
+  <div class="word-bank" id="word-bank"></div>
+
+  <div class="cards-grid" id="cards-grid"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TOPICS = [
+  { id: "all", ru: "Все слова́", zh: "全部單字", en: "All words", vi: "Tất cả từ", ja: "すべての単語" },
+  { id: "weather", ru: "Пого́да", zh: "天氣", en: "Weather", vi: "Thời tiết", ja: "天気" },
+  { id: "clothes", ru: "Оде́жда", zh: "衣物", en: "Clothing", vi: "Quần áo", ja: "服装" },
+  { id: "seasons", ru: "Времена́ го́да", zh: "四季", en: "Seasons", vi: "Bốn mùa", ja: "四季" }
+];
+
+const UI_TEXT = {
+  en: {
+    instrZhNormal: "請將上方帶有俄語單字的「彩色圓球」拖曳到對應的圖片卡片上（也可先點擊圓球，再點擊圖片）。",
+    instrSecNormal: "Drag each Russian word orb onto the matching picture card (or tap an orb, then tap a card).",
+    instrZhListen: "【聽力模式】請點擊圓球聆聽俄語發音，然後將圓球拖曳到對應的圖片卡片上！",
+    instrSecListen: "[Listening Mode] Tap an orb to hear the Russian word, then drag it onto the matching picture card!",
+    dropPlaceholder: "Drop word orb here",
+    wrong: "❌ Not quite! Try another card.",
+    victory: "🎉 Молоде́ц! Все слова́ на ме́сте! / Great job! All words matched!",
+    listenOffZh: "聽力模式：關閉",
+    listenOnZh: "聽力模式：開啟（隱藏文字）",
+    listenOffSec: "Listening mode: OFF",
+    listenOnSec: "Listening mode: ON (text hidden)"
+  },
+  vi: {
+    instrZhNormal: "請將上方帶有俄語單字的「彩色圓球」拖曳到對應的圖片卡片上（也可先點擊圓球，再點擊圖片）。",
+    instrSecNormal: "Kéo quả cầu từ tiếng Nga vào thẻ hình ảnh tương ứng (hoặc chạm vào quả cầu rồi chạm vào thẻ).",
+    instrZhListen: "【聽力模式】請點擊圓球聆聽俄語發音，然後將圓球拖曳到對應的圖片卡片上！",
+    instrSecListen: "[Chế độ nghe] Chạm vào quả cầu để nghe phát âm tiếng Nga, sau đó kéo vào thẻ hình ảnh tương ứng!",
+    dropPlaceholder: "Thả quả cầu từ vào đây",
+    wrong: "❌ Chưa đúng! Hãy thử thẻ khác nhé.",
+    victory: "🎉 Молоде́ц! Все слова́ на ме́сте! / Tuyệt vời! Bạn đã ghép đúng tất cả!",
+    listenOffZh: "聽力模式：關閉",
+    listenOnZh: "聽力模式：開啟（隱藏文字）",
+    listenOffSec: "Chế độ nghe: TẮT",
+    listenOnSec: "Chế độ nghe: BẬT (ẩn chữ)"
+  },
+  ja: {
+    instrZhNormal: "請將上方帶有俄語單字的「彩色圓球」拖曳到對應的圖片卡片上（也可先點擊圓球，再點擊圖片）。",
+    instrSecNormal: "ロシア語の単語ボールを対応する絵カードにドラッグしてください（ボールをタップしてからカードをタップしても選べます）。",
+    instrZhListen: "【聽力模式】請點擊圓球聆聽俄語發音，然後將圓球拖曳到對應的圖片卡片上！",
+    instrSecListen: "【リスニングモード】ボールをタップしてロシア語の発音を聞き、対応する絵カードにドラッグしてください！",
+    dropPlaceholder: "ここに単語ボールをドロップ",
+    wrong: "❌ 違います！別のカードを試してみましょう。",
+    victory: "🎉 Молоде́ц! Все слова́ на ме́сте! / よくできました！すべて正解です！",
+    listenOffZh: "聽力模式：關閉",
+    listenOnZh: "聽力模式：開啟（隱藏文字）",
+    listenOffSec: "リスニングモード：OFF",
+    listenOnSec: "リスニングモード：ON（文字非表示）"
+  }
+};
+
+const VOCAB = [
+  {
+    id: "ulitsa",
+    topic: "weather",
+    ru: "у́лица",
+    speak: "улица",
+    gender: "она́",
+    context: "на у́лице хо́лодно",
+    zh: "街道；外面",
+    en: "street; outside",
+    vi: "đường phố; ngoài trời",
+    ja: "通り；外",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#e0f2fe"/>
+      <rect y="72" width="120" height="48" fill="#94a3b8"/>
+      <polygon points="35,72 85,72 105,120 15,120" fill="#475569"/>
+      <line x1="60" y1="76" x2="60" y2="86" stroke="#fff" stroke-width="3" stroke-dasharray="6,6"/>
+      <line x1="60" y1="94" x2="60" y2="114" stroke="#fff" stroke-width="3" stroke-dasharray="8,6"/>
+      <rect x="10" y="40" width="28" height="32" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+      <polygon points="8,40 24,24 40,40" fill="#ea580c"/>
+      <rect x="18" y="50" width="10" height="10" fill="#fef08a"/>
+      <rect x="82" y="34" width="28" height="38" fill="#fecdd3" stroke="#9f1239" stroke-width="2"/>
+      <polygon points="80,34 96,18 112,34" fill="#e11d48"/>
+      <rect x="90" y="44" width="10" height="10" fill="#fef08a"/>
+    </svg>`
+  },
+  {
+    id: "dozhd",
+    topic: "weather",
+    ru: "дождь",
+    speak: "дождь",
+    gender: "он",
+    context: "идёт дождь",
+    zh: "雨",
+    en: "rain",
+    vi: "mưa",
+    ja: "雨",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#eff6ff"/>
+      <path d="M32 62h54a18 18 0 0 0 2-35 24 24 0 0 0-46-6 18 18 0 0 0-10 41z" fill="#64748b"/>
+      <line x1="38" y1="72" x2="32" y2="88" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="56" y1="72" x2="50" y2="88" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="74" y1="72" x2="68" y2="88" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="46" y1="92" x2="40" y2="108" stroke="#3b82f6" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="66" y1="92" x2="60" y2="108" stroke="#3b82f6" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: "veter",
+    topic: "weather",
+    ru: "ве́тер",
+    speak: "ветер",
+    gender: "он",
+    context: "ду́ет ве́тер",
+    zh: "風",
+    en: "wind",
+    vi: "gió",
+    ja: "風",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#f0fdf4"/>
+      <path d="M16 42h58a10 10 0 1 0-10-10" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M12 62h78a11 11 0 1 1-11 11" fill="none" stroke="#0ea5e9" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M24 84h44a9 9 0 1 1-9 9" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M92 26c8 0 14 6 14 14-8 0-14-6-14-14z" fill="#22c55e"/>
+      <path d="M96 86c7-2 13 2 14 9-7 2-13-2-14-9z" fill="#84cc16"/>
+    </svg>`
+  },
+  {
+    id: "prognoz",
+    topic: "weather",
+    ru: "прогно́з пого́ды",
+    speak: "прогноз погоды",
+    gender: "он",
+    context: "прогно́з на за́втра",
+    zh: "天氣預報",
+    en: "weather forecast",
+    vi: "dự báo thời tiết",
+    ja: "天気予報",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#eef2ff"/>
+      <rect x="14" y="18" width="92" height="68" rx="8" fill="#1e293b"/>
+      <rect x="20" y="24" width="80" height="54" rx="4" fill="#bae6fd"/>
+      <circle cx="42" cy="44" r="10" fill="#facc15"/>
+      <path d="M62 56h24a8 8 0 0 0 0-16 11 11 0 0 0-21-3 8 8 0 0 0-3 19z" fill="#fff"/>
+      <rect x="28" y="64" width="64" height="6" rx="3" fill="#0284c7"/>
+      <rect x="52" y="86" width="16" height="12" fill="#475569"/>
+      <rect x="38" y="98" width="44" height="6" rx="3" fill="#334155"/>
+    </svg>`
+  },
+  {
+    id: "gradus",
+    topic: "weather",
+    ru: "гра́дус",
+    speak: "градус",
+    gender: "он",
+    context: "+20 гра́дусов",
+    zh: "度",
+    en: "degree",
+    vi: "độ",
+    ja: "度",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#fff7ed"/>
+      <rect x="44" y="14" width="20" height="74" rx="10" fill="#fff" stroke="#64748b" stroke-width="3"/>
+      <circle cx="54" cy="92" r="15" fill="#ef4444" stroke="#64748b" stroke-width="3"/>
+      <rect x="50" y="34" width="8" height="54" rx="4" fill="#ef4444"/>
+      <line x1="68" y1="28" x2="76" y2="28" stroke="#64748b" stroke-width="2.5"/>
+      <line x1="68" y1="42" x2="78" y2="42" stroke="#ef4444" stroke-width="3"/>
+      <line x1="68" y1="56" x2="76" y2="56" stroke="#64748b" stroke-width="2.5"/>
+      <line x1="68" y1="70" x2="76" y2="70" stroke="#64748b" stroke-width="2.5"/>
+      <text x="80" y="47" font-size="15" font-weight="bold" fill="#dc2626" font-family="sans-serif">+20°</text>
+    </svg>`
+  },
+  {
+    id: "solnechno",
+    topic: "weather",
+    ru: "со́лнечно",
+    speak: "солнечно",
+    gender: "",
+    context: "бу́дет со́лнечно",
+    zh: "晴朗",
+    en: "sunny",
+    vi: "trời nắng",
+    ja: "晴れ",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#fefce8"/>
+      <circle cx="60" cy="60" r="24" fill="#facc15" stroke="#eab308" stroke-width="3"/>
+      <g stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round">
+        <line x1="60" y1="14" x2="60" y2="26"/>
+        <line x1="60" y1="94" x2="60" y2="106"/>
+        <line x1="14" y1="60" x2="26" y2="60"/>
+        <line x1="94" y1="60" x2="106" y2="60"/>
+        <line x1="27" y1="27" x2="36" y2="36"/>
+        <line x1="84" y1="84" x2="93" y2="93"/>
+        <line x1="93" y1="27" x2="84" y2="36"/>
+        <line x1="36" y1="84" x2="27" y2="93"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "oblachno",
+    topic: "weather",
+    ru: "о́блачно",
+    speak: "облачно",
+    gender: "",
+    context: "сего́дня о́блачно",
+    zh: "多雲",
+    en: "cloudy",
+    vi: "nhiều mây",
+    ja: "曇り",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#f1f5f9"/>
+      <circle cx="82" cy="42" r="15" fill="#fde047"/>
+      <path d="M26 84h64a18 18 0 0 0 2-36 25 25 0 0 0-48-6 19 19 0 0 0-18 42z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2.5"/>
+      <path d="M18 92h54a14 14 0 0 0 1-28 20 20 0 0 0-38-5 15 15 0 0 0-17 33z" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    id: "kurtka",
+    topic: "clothes",
+    ru: "ку́ртка",
+    speak: "куртка",
+    gender: "она́",
+    context: "наде́л ку́ртку",
+    zh: "外套、夾克",
+    en: "jacket",
+    vi: "áo khoác",
+    ja: "ジャケット",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#ecfeff"/>
+      <path d="M40 22 L60 30 L80 22 L102 44 L92 84 L82 80 L82 98 L38 98 L38 80 L28 84 L18 44 Z" fill="#0284c7" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M40 22 L60 34 L80 22 L74 16 L46 16 Z" fill="#f97316"/>
+      <line x1="60" y1="34" x2="60" y2="98" stroke="#e0f2fe" stroke-width="3"/>
+      <rect x="43" y="66" width="11" height="14" rx="2" fill="#0369a1"/>
+      <rect x="66" y="66" width="11" height="14" rx="2" fill="#0369a1"/>
+    </svg>`
+  },
+  {
+    id: "shuba",
+    topic: "clothes",
+    ru: "шу́ба",
+    speak: "шуба",
+    gender: "она́",
+    context: "наде́л шу́бу",
+    zh: "毛皮大衣",
+    en: "fur coat",
+    vi: "áo lông thú",
+    ja: "毛皮のコート",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#fef3c7"/>
+      <path d="M42 20 L78 20 L102 48 L92 88 L82 84 L85 106 L35 106 L38 84 L28 88 L18 48 Z" fill="#92400e" stroke="#78350f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M42 20 Q60 36 78 20 Q82 32 60 40 Q38 32 42 20 Z" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+      <line x1="60" y1="40" x2="60" y2="106" stroke="#451a03" stroke-width="2.5"/>
+      <circle cx="55" cy="54" r="2.5" fill="#fde68a"/>
+      <circle cx="55" cy="70" r="2.5" fill="#fde68a"/>
+      <circle cx="55" cy="86" r="2.5" fill="#fde68a"/>
+    </svg>`
+  },
+  {
+    id: "plashch",
+    topic: "clothes",
+    ru: "плащ",
+    speak: "плащ",
+    gender: "он",
+    context: "наде́л плащ",
+    zh: "風衣、雨衣",
+    en: "raincoat",
+    vi: "áo mưa",
+    ja: "レインコート",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#fefce8"/>
+      <path d="M44 26 L76 26 L100 50 L90 86 L80 82 L84 104 L36 104 L40 82 L30 86 L20 50 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M44 26 Q60 10 76 26 Z" fill="#eab308" stroke="#ca8a04" stroke-width="2"/>
+      <line x1="60" y1="26" x2="60" y2="104" stroke="#a16207" stroke-width="2.5"/>
+      <circle cx="54" cy="48" r="2.5" fill="#a16207"/>
+      <circle cx="54" cy="64" r="2.5" fill="#a16207"/>
+      <circle cx="54" cy="80" r="2.5" fill="#a16207"/>
+    </svg>`
+  },
+  {
+    id: "zont",
+    topic: "clothes",
+    ru: "зонт",
+    speak: "зонт",
+    gender: "он",
+    context: "взял зонт",
+    zh: "雨傘",
+    en: "umbrella",
+    vi: "cái ô (dù)",
+    ja: "傘",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#fff1f2"/>
+      <path d="M18 58 A42 40 0 0 1 102 58 Q88 50 74 58 Q60 50 46 58 Q32 50 18 58 Z" fill="#e11d48" stroke="#9f1239" stroke-width="2.5"/>
+      <line x1="60" y1="14" x2="60" y2="18" stroke="#9f1239" stroke-width="3" stroke-linecap="round"/>
+      <path d="M60 54 L60 94 A8 8 0 0 1 44 94" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="42" cy="40" r="3" fill="#fff"/>
+      <circle cx="60" cy="34" r="3" fill="#fff"/>
+      <circle cx="78" cy="40" r="3" fill="#fff"/>
+    </svg>`
+  },
+  {
+    id: "zima",
+    topic: "seasons",
+    ru: "зима́",
+    speak: "зима",
+    gender: "она́ (зимо́й)",
+    context: "зимо́й",
+    zh: "冬天",
+    en: "winter",
+    vi: "mùa đông",
+    ja: "冬",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#e0f2fe"/>
+      <rect y="88" width="120" height="32" fill="#ffffff"/>
+      <circle cx="60" cy="80" r="18" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="60" cy="54" r="13" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="56" cy="51" r="2" fill="#1e293b"/>
+      <circle cx="64" cy="51" r="2" fill="#1e293b"/>
+      <polygon points="60,54 72,57 60,59" fill="#f97316"/>
+      <rect x="49" y="34" width="22" height="8" rx="2" fill="#dc2626"/>
+      <circle cx="24" cy="28" r="3" fill="#fff"/>
+      <circle cx="94" cy="34" r="3" fill="#fff"/>
+      <circle cx="32" cy="56" r="2.5" fill="#fff"/>
+      <circle cx="88" cy="62" r="2.5" fill="#fff"/>
+    </svg>`
+  },
+  {
+    id: "vesna",
+    topic: "seasons",
+    ru: "весна́",
+    speak: "весна",
+    gender: "она́ (весно́й)",
+    context: "весно́й",
+    zh: "春天",
+    en: "spring",
+    vi: "mùa xuân",
+    ja: "春",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#fdf2f8"/>
+      <rect y="92" width="120" height="28" fill="#86efac"/>
+      <rect x="54" y="58" width="12" height="36" fill="#78350f"/>
+      <circle cx="60" cy="44" r="26" fill="#f9a8d4"/>
+      <circle cx="42" cy="52" r="16" fill="#f472b6"/>
+      <circle cx="78" cy="52" r="16" fill="#f472b6"/>
+      <circle cx="30" cy="88" r="5" fill="#f43f5e"/>
+      <circle cx="30" cy="88" r="2" fill="#facc15"/>
+      <circle cx="88" cy="88" r="5" fill="#ec4899"/>
+      <circle cx="88" cy="88" r="2" fill="#facc15"/>
+    </svg>`
+  },
+  {
+    id: "leto",
+    topic: "seasons",
+    ru: "ле́то",
+    speak: "лето",
+    gender: "оно́ (ле́том)",
+    context: "ле́том",
+    zh: "夏天",
+    en: "summer",
+    vi: "mùa hè",
+    ja: "夏",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#bae6fd"/>
+      <circle cx="90" cy="28" r="14" fill="#facc15"/>
+      <rect y="68" width="120" height="22" fill="#0284c7"/>
+      <rect y="88" width="120" height="32" fill="#fde047"/>
+      <path d="M22 64 A26 22 0 0 1 70 60 Z" fill="#ef4444"/>
+      <line x1="46" y1="62" x2="42" y2="96" stroke="#78350f" stroke-width="3.5"/>
+    </svg>`
+  },
+  {
+    id: "osen",
+    topic: "seasons",
+    ru: "о́сень",
+    speak: "осень",
+    gender: "она́ (о́сенью)",
+    context: "о́сенью",
+    zh: "秋天",
+    en: "autumn",
+    vi: "mùa thu",
+    ja: "秋",
+    svg: `<svg viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#fff7ed"/>
+      <rect y="92" width="120" height="28" fill="#fed7aa"/>
+      <rect x="54" y="58" width="12" height="36" fill="#78350f"/>
+      <circle cx="60" cy="44" r="26" fill="#f97316"/>
+      <circle cx="42" cy="52" r="16" fill="#ea580c"/>
+      <circle cx="78" cy="52" r="16" fill="#eab308"/>
+      <ellipse cx="32" cy="82" rx="6" ry="3" fill="#ea580c" transform="rotate(-25 32 82)"/>
+      <ellipse cx="86" cy="84" rx="6" ry="3" fill="#eab308" transform="rotate(20 86 84)"/>
+    </svg>`
+  }
+];
+
+let currentLang = "en";
+let currentTopic = "all";
+let listeningMode = false;
+let selectedWordId = null;
+let matchedCount = 0;
+let activeItems = [];
+
+const wordBankEl = document.getElementById("word-bank");
+const cardsGridEl = document.getElementById("cards-grid");
+const scoreEl = document.getElementById("score");
+const totalCountEl = document.getElementById("total-count");
+const victoryBannerEl = document.getElementById("victory-banner");
+const toastEl = document.getElementById("toast");
+const topicTabsEl = document.getElementById("topic-tabs");
+const listenBtnEl = document.getElementById("listen-btn");
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function speakRussian(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "ru-RU";
+  utter.rate = 0.9;
+  window.speechSynthesis.speak(utter);
+}
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastEl._timer);
+  toastEl._timer = setTimeout(() => {
+    toastEl.classList.remove("show");
+  }, 1800);
+}
+
+function renderTopicTabs() {
+  topicTabsEl.innerHTML = "";
+  TOPICS.forEach(t => {
+    const count = t.id === "all" ? VOCAB.length : VOCAB.filter(v => v.topic === t.id).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "topic-btn" + (currentTopic === t.id ? " active" : "");
+    btn.innerHTML = `<span>${t.ru} (${count})</span><span class="topic-sub">${t.zh} • ${t[currentLang]}</span>`;
+    btn.addEventListener("click", () => {
+      currentTopic = t.id;
+      renderTopicTabs();
+      renderGame();
+    });
+    topicTabsEl.appendChild(btn);
+  });
+}
+
+function updateLanguageUI() {
+  const t = UI_TEXT[currentLang];
+  document.getElementById("instr-zh").textContent = listeningMode ? t.instrZhListen : t.instrZhNormal;
+  document.getElementById("instr-sec").textContent = listeningMode ? t.instrSecListen : t.instrSecNormal;
+
+  document.getElementById("listen-label-zh").textContent = listeningMode ? t.listenOnZh : t.listenOffZh;
+  document.getElementById("listen-label-sec").textContent = listeningMode ? t.listenOnSec : t.listenOffSec;
+  listenBtnEl.classList.toggle("active", listeningMode);
+
+  document.querySelectorAll(".lang-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.lang === currentLang);
+  });
+
+  renderTopicTabs();
+
+  activeItems.forEach(item => {
+    const secEl = document.getElementById(`hint-sec-${item.id}`);
+    if (secEl) secEl.textContent = item[currentLang];
+
+    const placeholderEl = document.getElementById(`placeholder-${item.id}`);
+    if (placeholderEl) placeholderEl.textContent = t.dropPlaceholder;
+  });
+
+  if (matchedCount === activeItems.length && activeItems.length > 0) {
+    victoryBannerEl.textContent = t.victory;
+  }
+}
+
+function renderOrbContent(orb, item, index) {
+  orb.innerHTML = "";
+  orb.classList.toggle("listen-orb", listeningMode);
+
+  if (listeningMode) {
+    const numBadge = document.createElement("span");
+    numBadge.textContent = `#${index + 1}`;
+    const audioIcon = document.createElement("span");
+    audioIcon.textContent = "🔊";
+    orb.appendChild(numBadge);
+    orb.appendChild(audioIcon);
+  } else {
+    const label = document.createElement("span");
+    label.textContent = item.ru;
+
+    const audioBtn = document.createElement("button");
+    audioBtn.type = "button";
+    audioBtn.className = "speak-mini";
+    audioBtn.title = "Прослушать";
+    audioBtn.textContent = "🔊";
+    audioBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakRussian(item.speak);
+    });
+
+    orb.appendChild(label);
+    orb.appendChild(audioBtn);
+  }
+}
+
+function updateOrbsMode() {
+  const orbs = Array.from(wordBankEl.querySelectorAll(".word-orb"));
+  orbs.forEach((orb, idx) => {
+    const item = VOCAB.find(v => v.id === orb.dataset.id);
+    if (item) {
+      renderOrbContent(orb, item, idx);
+    }
+  });
+  updateLanguageUI();
+}
+
+function renderGame() {
+  activeItems = currentTopic === "all"
+    ? [...VOCAB]
+    : VOCAB.filter(item => item.topic === currentTopic);
+
+  matchedCount = 0;
+  selectedWordId = null;
+  scoreEl.textContent = "0";
+  totalCountEl.textContent = String(activeItems.length);
+  victoryBannerEl.classList.remove("show");
+  wordBankEl.innerHTML = "";
+  cardsGridEl.innerHTML = "";
+
+  const shuffledWords = shuffle(activeItems);
+  const shuffledCards = shuffle(activeItems);
+
+  shuffledWords.forEach((item, idx) => {
+    const orb = document.createElement("div");
+    orb.className = "word-orb";
+    orb.draggable = true;
+    orb.dataset.id = item.id;
+    orb.id = `orb-${item.id}`;
+
+    renderOrbContent(orb, item, idx);
+
+    orb.addEventListener("dragstart", (e) => {
+      e.dataTransfer.setData("text/plain", item.id);
+      orb.classList.add("dragging");
+      selectOrb(item.id);
+      if (listeningMode) {
+        speakRussian(item.speak);
+      }
+    });
+
+    orb.addEventListener("dragend", () => {
+      orb.classList.remove("dragging");
+    });
+
+    orb.addEventListener("click", () => {
+      speakRussian(item.speak);
+      if (selectedWordId === item.id) {
+        selectOrb(null);
+      } else {
+        selectOrb(item.id);
+      }
+    });
+
+    wordBankEl.appendChild(orb);
+  });
+
+  shuffledCards.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "pic-card";
+    card.dataset.id = item.id;
+    card.id = `card-${item.id}`;
+
+    const picBox = document.createElement("div");
+    picBox.className = "pic-box";
+    picBox.innerHTML = item.svg;
+
+    const dropZone = document.createElement("div");
+    dropZone.className = "drop-zone";
+    dropZone.id = `drop-${item.id}`;
+
+    const placeholder = document.createElement("span");
+    placeholder.id = `placeholder-${item.id}`;
+    placeholder.textContent = UI_TEXT[currentLang].dropPlaceholder;
+    dropZone.appendChild(placeholder);
+
+    const hintBox = document.createElement("div");
+    hintBox.className = "hint-box";
+
+    const hintZh = document.createElement("div");
+    hintZh.className = "hint-zh";
+    hintZh.textContent = item.zh;
+
+    const hintSec = document.createElement("div");
+    hintSec.className = "hint-sec";
+    hintSec.id = `hint-sec-${item.id}`;
+    hintSec.textContent = item[currentLang];
+
+    hintBox.appendChild(hintZh);
+    hintBox.appendChild(hintSec);
+
+    const contextTag = document.createElement("div");
+    contextTag.className = "context-tag";
+    contextTag.textContent = item.gender ? `${item.gender} • ${item.context}` : item.context;
+
+    card.appendChild(picBox);
+    card.appendChild(dropZone);
+    card.appendChild(hintBox);
+    card.appendChild(contextTag);
+
+    card.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      if (!card.classList.contains("correct")) {
+        card.classList.add("drag-over");
+      }
+    });
+
+    card.addEventListener("dragleave", () => {
+      card.classList.remove("drag-over");
+    });
+
+    card.addEventListener("drop", (e) => {
+      e.preventDefault();
+      card.classList.remove("drag-over");
+      const draggedId = e.dataTransfer.getData("text/plain") || selectedWordId;
+      if (draggedId) {
+        attemptMatch(draggedId, item.id);
+      }
+    });
+
+    card.addEventListener("click", () => {
+      if (card.classList.contains("correct")) {
+        speakRussian(item.speak);
+        return;
+      }
+      if (selectedWordId) {
+        attemptMatch(selectedWordId, item.id);
+      }
+    });
+
+    cardsGridEl.appendChild(card);
+  });
+
+  updateLanguageUI();
+}
+
+function selectOrb(id) {
+  selectedWordId = id;
+  document.querySelectorAll(".word-orb").forEach(el => {
+    el.classList.toggle("selected", el.dataset.id === id);
+  });
+}
+
+function attemptMatch(wordId, cardId) {
+  const card = document.getElementById(`card-${cardId}`);
+  if (!card || card.classList.contains("correct")) return;
+
+  if (wordId === cardId) {
+    const item = VOCAB.find(v => v.id === wordId);
+    const orb = document.getElementById(`orb-${wordId}`);
+    if (orb) orb.remove();
+
+    card.classList.add("correct");
+    const dropZone = document.getElementById(`drop-${cardId}`);
+    dropZone.innerHTML = "";
+
+    const matchedBadge = document.createElement("div");
+    matchedBadge.className = "matched-orb";
+    matchedBadge.innerHTML = `<span>✓ ${item.ru}</span>`;
+
+    const audioBtn = document.createElement("button");
+    audioBtn.type = "button";
+    audioBtn.className = "speak-mini";
+    audioBtn.textContent = "🔊";
+    audioBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakRussian(item.speak);
+    });
+
+    matchedBadge.appendChild(audioBtn);
+    dropZone.appendChild(matchedBadge);
+
+    speakRussian(item.speak);
+    selectedWordId = null;
+    matchedCount++;
+    scoreEl.textContent = String(matchedCount);
+
+    if (matchedCount === activeItems.length) {
+      victoryBannerEl.textContent = UI_TEXT[currentLang].victory;
+      victoryBannerEl.classList.add("show");
+    }
+  } else {
+    card.classList.remove("wrong-shake");
+    void card.offsetWidth;
+    card.classList.add("wrong-shake");
+    showToast(UI_TEXT[currentLang].wrong);
+  }
+}
+
+document.querySelectorAll(".lang-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentLang = btn.dataset.lang;
+    updateLanguageUI();
+  });
+});
+
+listenBtnEl.addEventListener("click", () => {
+  listeningMode = !listeningMode;
+  updateOrbsMode();
+});
+
+document.getElementById("reset-btn").addEventListener("click", renderGame);
+
+renderTopicTabs();
+renderGame();
+</script>
+</body>
+</html>
